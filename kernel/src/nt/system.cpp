@@ -19,6 +19,7 @@
 #include "../syscall.hpp"
 #include "../vm.hpp"
 #include "../win32k/host.hpp"
+#include "feature.hpp"
 #include "token.hpp"
 
 namespace pn {
@@ -485,6 +486,7 @@ NTSYS(NtQuerySystemInformationEx) {
     u64 buf = c.arg(3);
     u32 len = c.arg32(4);
     u32* ret = out_ptr<u32>(c.arg(5));
+    if (cls == 0xD2 || cls == 0xD3) return feature_query(cls, c.arg(1), c.arg32(2), buf, len, ret);
     if (cls == 0xB5 || cls == 0xE6) {  // SystemSupportedProcessorArchitectures(2), for the process whose handle comes in
         // {Machine:16, KernelMode:1, UserMode:1, Native:1, Process:1, WoW64Container:1}, up to an empty entry. x64 programs are no
         // WoW64 processes, but there have to be some: Roblox takes a system that does not know them for a 32-bit one.

@@ -2,6 +2,7 @@
 // ntdll!LdrInitializeThunk runs.
 #include "boot.hpp"
 #include "console.hpp"
+#include "nt/feature.hpp"
 #include "registry.hpp"
 #include "oldcpu.hpp"
 #include "spawn.hpp"
@@ -48,7 +49,7 @@ constexpr u32 TickCountMultiplier = 0x004, InterruptTime = 0x008, SystemTime = 0
               NtMajorVersion = 0x26C, NtMinorVersion = 0x270, ProcessorFeatures = 0x274, SuiteMask = 0x2D0,
               ActiveConsoleId = 0x2D8, CyclesPerYield = 0x2D6, NumberOfPhysicalPages = 0x2E8, QpcFrequency = 0x300, TickCount = 0x320,
               Cookie = 0x330, UnparkedProcessorCount = 0x36A, ActiveProcessorCount = 0x3C0, ActiveGroupCount = 0x3C4,
-              QpcBypassEnabled = 0x3C6, QpcShift = 0x3C7;
+              QpcBypassEnabled = 0x3C6, QpcShift = 0x3C7, FeatureConfigurationChangeStamp = 0x720;
 }
 
 static u8* g_kusd_rw = nullptr;  // the kernel's writable alias of the shared page
@@ -662,6 +663,7 @@ static std::u16string fewer_processes(const std::u16string& image, const std::u1
     registry_init(fs_root(), u"S-1-5-21-1385281523-3014575127-2380912836-1000");
     if (const u32 build = installed_build()) {
         g_config.build = build;
+        if (build >= kFeatureBuild && !std::getenv("POCKETNT_NO_FEATURES")) *reinterpret_cast<u64*>(g_kusd_rw + kusd::FeatureConfigurationChangeStamp) = kFeatureStamp;
         *reinterpret_cast<u32*>(g_kusd_rw + kusd::NtBuildNumber) = build;
     }
     csr_init();
