@@ -244,10 +244,17 @@ abstract class PanelActivity extends Activity implements Link.Listener {
     /** Where this activity's input goes, null while there is nothing. */
     protected abstract Link link();
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        Bars.keepAway(getWindow());
+    }
+
     /** The clipboard may only be read while the window has the focus. */
     @Override
     public void onWindowFocusChanged(boolean focused) {
         super.onWindowFocusChanged(focused);
+        if (focused) Bars.keepAway(getWindow());
         if (focused) session.nowAt(this);  // also during the setup: the focus does not come again when the desktop takes its place
         if (panel == null) return;
         if (!focused) {
@@ -759,10 +766,9 @@ abstract class PanelActivity extends Activity implements Link.Listener {
             keepClear(in);
             return v.onApplyWindowInsets(in);
         });
-        Older.wholeScreen(getWindow());
         Refresh.prefer(getWindow());
         setContentView(frame);
-        Older.hideBars(getWindow());
+        Bars.keepAway(getWindow());
         panel.requestFocus();
         matchAwake();
     }

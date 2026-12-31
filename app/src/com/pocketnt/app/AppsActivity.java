@@ -75,7 +75,7 @@ public final class AppsActivity extends Activity {
         line = dark ? 0xFF424242 : 0xFFDADADA;
         ink = dark ? 0xFFF2F2F2 : 0xFF1B1B1B;
         faint = dark ? 0xFFA0A0A0 : 0xFF5F5F5F;
-        Older.wholeScreen(getWindow());
+        Bars.keepAway(getWindow());
 
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
