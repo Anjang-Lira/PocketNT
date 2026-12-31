@@ -492,7 +492,7 @@ final class Setup {
     private String edition(Uri file) throws IOException, InterruptedException {
         for (String line : tool(file, null, "list", "-")) {
             String[] f = line.split("\t", -1);  // index, id, name, language, architecture, build, type
-            if (f.length >= 7 && f[1].equals(WindowsImage.EDITION) && f[6].equals("Client") && f[4].equals("12")) return f[0];
+            if (f.length >= 7 && f[1].equals(WindowsImage.EDITION) && f[6].equals("Client") && f[4].equals(Host.wim())) return f[0];
         }
         throw new IOException(string(R.string.error_other_file, WindowsImage.VERSION, Host.windows()));
     }

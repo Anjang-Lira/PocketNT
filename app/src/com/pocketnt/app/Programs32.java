@@ -242,7 +242,7 @@ final class Programs32 {
         String edition = null;
         for (String line : Unpacker.run(ctx, f, Programs32::wanted, null, "list", "-")) {
             String[] v = line.split("\t", -1);
-            if (v.length >= 7 && v[1].equals(WindowsImage.EDITION) && v[6].equals("Client") && v[4].equals("12")) edition = v[0];
+            if (v.length >= 7 && v[1].equals(WindowsImage.EDITION) && v[6].equals("Client") && v[4].equals(Host.wim())) edition = v[0];
         }
         if (edition == null) throw new WindowsImage.Damaged();
         Consumer<String> each = line -> {

@@ -28,4 +28,10 @@ final class Host {
 
     /** The name of that processor in Scoop's lists, which the lists of Newest are. */
     static String key() { return x64() ? "64bit" : "arm64"; }
+
+    /**
+     * The processor of an image, as Windows numbers it in the catalogue of a WIM or an ESD: 12 for ARM64 and 9 for x64,
+     * beside 0 for 32-bit. pntsetup prints it as the fifth column of `list`.
+     */
+    static String wim() { return x64() ? "9" : "12"; }
 }
