@@ -69,7 +69,8 @@ final class Newest {
 
     /** Only a file of the maker, of the kind that get.cmd can install. */
     static String[] read(String json, String maker, String kind) throws JSONException {
-        JSONObject file = new JSONObject(json).getJSONObject("architecture").getJSONObject("arm64");
+        JSONObject all = new JSONObject(json).getJSONObject("architecture");
+        JSONObject file = all.has(Host.key()) ? all.getJSONObject(Host.key()) : all.getJSONObject("arm64");
         String address = file.getString("url"), sha256 = file.getString("hash");
         boolean good = address.startsWith(maker) && !address.contains("..") && address.endsWith(kind) && sha256.matches("[0-9a-f]{64}");
         return good ? new String[] {address, sha256} : null;

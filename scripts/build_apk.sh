@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds the PocketNT Android app without Gradle: aapt2, javac, d8, apksigner.
-# Packages build/android/pocketnt as lib/arm64-v8a/libpocketnt.so and pntgpu, which draws for it
+# Packages build/android/pocketnt as lib/arm64-v8a/libpocketnt.so, or build/android-x64/pocketnt as lib/x86_64/libpocketnt.so
+# with CPU=x64, for a phone with an Intel or AMD processor (docs/android-x64.md). It packages pntgpu, which draws for it
 # with Vulkan, as libpntgpu.so, and pntsound, which has Android's audio, as libpntsound.so,
 # and pntsetup, which unpacks the Windows image, as libpntsetup.so. The Windows
 # programs of our own, the shell, the graphics driver and the audio library, are
@@ -18,7 +19,13 @@ fi
 JAVAC="${JAVA_HOME:+$JAVA_HOME/bin/}javac"
 
 OUT="$ROOT/build-apk"
-KERNEL="$ROOT/build/android/pocketnt"
+# The processor the app is for: the one the kernel was built for, and the folder Android takes its programs from.
+case ${CPU:-arm64} in
+  arm64) KERNEL_DIR="$ROOT/build/android" ABI=arm64-v8a ;;
+  x64) KERNEL_DIR="$ROOT/build/android-x64" ABI=x86_64 ;;
+  *) echo "CPU is arm64 or x64" >&2; exit 1 ;;
+esac
+KERNEL="$KERNEL_DIR/pocketnt"
 "$ROOT/scripts/build_kernel.sh"
 if command -v zig >/dev/null; then
   "$ROOT/scripts/build_shell.sh"
@@ -28,7 +35,7 @@ else
 fi
 
 rm -rf "$OUT"
-mkdir -p "$OUT/res" "$OUT/classes" "$OUT/dex" "$OUT/apk/lib/arm64-v8a" "$OUT/apk/assets"
+mkdir -p "$OUT/res" "$OUT/classes" "$OUT/dex" "$OUT/apk/lib/$ABI" "$OUT/apk/assets"
 
 ID="${POCKETNT_APP_ID:-com.pocketnt.app}"
 sed -E "s/com\.pocketnt\.app\.(files|documents)\"/$ID.\1\"/" "$ROOT/app/AndroidManifest.xml" > "$OUT/AndroidManifest.xml"
@@ -45,11 +52,11 @@ sed -E "s/com\.pocketnt\.app\.(files|documents)\"/$ID.\1\"/" "$ROOT/app/AndroidM
 [[ ! -f "$PLATFORM/data/api-versions.xml" ]] ||
   "$ROOT/scripts/check_api.py" "$BT/dexdump" "$PLATFORM/data/api-versions.xml" "$OUT/dex/classes.dex"
 
-cp "$KERNEL" "$OUT/apk/lib/arm64-v8a/libpocketnt.so"
-cp "$ROOT/build/android/pntgpu" "$OUT/apk/lib/arm64-v8a/libpntgpu.so"
-cp "$ROOT/build/android/pntvk" "$OUT/apk/lib/arm64-v8a/libpntvk.so"
-cp "$ROOT/build/android/pntsound" "$OUT/apk/lib/arm64-v8a/libpntsound.so"
-cp "$ROOT/build/android/pntsetup" "$OUT/apk/lib/arm64-v8a/libpntsetup.so"
+cp "$KERNEL" "$OUT/apk/lib/$ABI/libpocketnt.so"
+cp "$KERNEL_DIR/pntgpu" "$OUT/apk/lib/$ABI/libpntgpu.so"
+cp "$KERNEL_DIR/pntvk" "$OUT/apk/lib/$ABI/libpntvk.so"
+cp "$KERNEL_DIR/pntsound" "$OUT/apk/lib/$ABI/libpntsound.so"
+cp "$KERNEL_DIR/pntsetup" "$OUT/apk/lib/$ABI/libpntsetup.so"
 for f in pntshell.exe pnt{d3d,audio,sxs,ui,gl,vk}{,64,32}.dll; do
   [[ -f "$ROOT/build/guest/$f" ]] && cp "$ROOT/build/guest/$f" "$OUT/apk/assets/"
 done
@@ -57,7 +64,7 @@ done
 # Without what only a debugger needs; the files in build/android keep it.
 NDK="${ANDROID_NDK_HOME:-$(ls -d "$SDK"/ndk/* 2>/dev/null | sort -V | tail -1)}"
 STRIP="$(ls "$NDK"/toolchains/llvm/prebuilt/*/bin/llvm-strip 2>/dev/null | head -1 || true)"
-[[ -n "$STRIP" ]] && "$STRIP" --strip-debug "$OUT"/apk/lib/arm64-v8a/*.so
+[[ -n "$STRIP" ]] && "$STRIP" --strip-debug "$OUT/apk/lib/$ABI"/*.so
 cp "$OUT/base.apk" "$OUT/unsigned.apk"
 (cd "$OUT/dex" && zip -q -X "$OUT/unsigned.apk" classes.dex)
 (cd "$OUT/apk" && zip -q -X -r "$OUT/unsigned.apk" lib assets)
