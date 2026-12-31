@@ -84,7 +84,7 @@ final class WindowsImage {
      * address of each file, its bytes and its sum, from Microsoft's catalogue (linux/images-x64.txt has them for Linux).
      * A Windows for x64 brings the 32-bit part with it, so no entry says the number of a separate one.
      */
-    private static final String[][] X64 = {
+    private static final String[][] X64_FILES = {
             {"en-us", "f426e8f6-75bf-45ff-9a27-57e3abdaecf4", "6602654831", "54a32bd227eb029767a100f1119b425183ca0a4b9825bc0417d151a0545eec95"},
             {"zh-cn", "ed2f2f41-c845-41d6-869f-efed82548193", "6677920100", "07ee677f2656fd56fdf76ef3e7e41ba21f3631c6cc5c1e7f2434f434805a595d"},
             {"cs-cz", "54a834d3-2bcc-4858-8c36-54131113c22e", "6465259069", "af166871764ea236a813f6acd0100d98d4e55b27f77583bf0bc5b48ca1ffa690"},
@@ -107,7 +107,7 @@ final class WindowsImage {
     };
 
     private static String[] x64(String culture) {
-        for (String[] one : X64) if (one[0].equals(culture)) return one;
+        for (String[] one : X64_FILES) if (one[0].equals(culture)) return one;
         return null;
     }
 

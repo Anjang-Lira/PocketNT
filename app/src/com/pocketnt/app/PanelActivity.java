@@ -279,8 +279,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
         boolean on = (wantsCapture() || held || isExternalOutputActive()) && hasWindowFocus() && bar.getVisibility() != View.VISIBLE && hasMouse();
         if (on && !panel.hasPointerCapture()) {
             // From 17 on Android makes a mouse out of a trackpad, unless asked for its fingers.
-            if (Build.VERSION.SDK_INT >= 37) panel.requestPointerCapture(View.POINTER_CAPTURE_MODE_ABSOLUTE);
-            else panel.requestPointerCapture();
+            PointerCapture.request(panel);
         } else if (!on && panel.hasPointerCapture()) panel.releasePointerCapture();
         if (captureButton == null) return;
         captureButton.setVisibility(hasMouse() ? View.VISIBLE : View.GONE);
@@ -373,7 +372,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
     private void captureKeys() {
         if (Build.VERSION.SDK_INT < 37) return;
         WindowManager.LayoutParams at = getWindow().getAttributes();
-        at.setKeyboardCaptureEnabled(true);
+        Keyboard.capture(at);
         getWindow().setAttributes(at);
     }
 

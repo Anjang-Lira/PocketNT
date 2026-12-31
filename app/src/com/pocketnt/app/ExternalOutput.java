@@ -486,7 +486,7 @@ final class ExternalOutput {
                 Older.wholeScreen(w);
                 if (Build.VERSION.SDK_INT >= 37) {
                     WindowManager.LayoutParams at = w.getAttributes();
-                    at.setKeyboardCaptureEnabled(true);
+                    Keyboard.capture(at);
                     w.setAttributes(at);
                 }
             }
