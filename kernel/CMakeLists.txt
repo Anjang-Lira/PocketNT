@@ -18,7 +18,16 @@ target_compile_options(pocketnt PRIVATE
   -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -fno-rtti)
 # Static, so the only host code the seccomp filter lets through is this binary and the vDSO.
 # Far from where programs are: those that cannot be moved are for 0x400000, where static programs are too.
-target_link_options(pocketnt PRIVATE -static -Wl,-z,noexecstack -Wl,--image-base=0x1F00000000)
+if(ANDROID_ABI STREQUAL "x86_64")
+  # Below 2 GB on purpose. bionic's own beginning, before main and before any of this program's code, resolves what its
+  # C library has left for the processor to choose, with addresses that are 32-bit and sign-extended: at 1.5 GB they
+  # still hold, at 4 GB and above they do not, and the program is sent into nothing before it can say a word (measured:
+  # 0x10000000, 0x40000000 and 0x60000000 run; 0x80000000, 0x100000000 and 0x1F00000000 fault). The session heap is at
+  # 3 GB, and programs that cannot be moved are for 0x400000, so this leaves both alone.
+  target_link_options(pocketnt PRIVATE -static -Wl,-z,noexecstack -Wl,--image-base=0x60000000)
+else()
+  target_link_options(pocketnt PRIVATE -static -Wl,-z,noexecstack -Wl,--image-base=0x1F00000000)
+endif()
 
 # Makes the root filesystem from an image, in the app and on a computer.
 file(GLOB PNTSETUP_SOURCES CONFIGURE_DEPENDS ../setup/*.cpp)

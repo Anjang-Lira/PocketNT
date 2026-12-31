@@ -18,6 +18,16 @@ This fork adds that. On a phone whose `Build.SUPPORTED_ABIS[0]` is `x86_64`:
 The whole Windows for x64 runs its 32-bit programs itself, so nothing is added for them as on Arm (`pntsetup add … x86`),
 and Prism is not needed: x64 programs run as they are.
 
+## The image base, which had to move
+
+The kernel is linked `-static` with `--image-base` so that it sits far from where programs go. On Arm that base is
+`0x1F00000000`. On x86_64 that killed the program before a single line of it ran: bionic's own beginning, before `main`,
+resolves what its C library leaves for the processor to choose through 32-bit sign-extended addresses, and anything from
+2 GB up is lost on the way. Measured on an x86_64 machine: `0x10000000`, `0x40000000` and `0x60000000` run;
+`0x80000000`, `0x100000000` and `0x1F00000000` die with `SIGSEGV` before the first constructor, the processor sent to
+`0x1003e0002` (an address that is in no mapping). x86_64 therefore links at `0x60000000`, which is under 2 GB, above
+the 32-bit images at 0x400000 and below the session heap at 0xC0000000.
+
 ## What has not been proved
 
 It has been built for `x86_64` and not run on a phone yet. Where it can end:

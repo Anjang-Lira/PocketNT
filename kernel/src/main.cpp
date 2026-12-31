@@ -60,12 +60,18 @@ _Unwind_Reason_Code collect(_Unwind_Context* c, void* arg) {
     int n = std::snprintf(line, sizeof line, "[fault] signal %d at pc %llx sp %llx address %llx, this function at %llx\n", sig, pc, sp,
                           static_cast<unsigned long long>(info ? reinterpret_cast<unsigned long long>(info->si_addr) : 0),
                           static_cast<unsigned long long>(reinterpret_cast<unsigned long long>(&on_boot_fault)));
-    if (n > 0) (void)!::write(log_fd(), line, static_cast<size_t>(n));
+    if (n > 0) {
+        (void)!::write(log_fd(), line, static_cast<size_t>(n));
+        (void)!::write(2, line, static_cast<size_t>(n));
+    }
     Frames f{};
     _Unwind_Backtrace(collect, &f);
     for (int k = 0; k < f.n; ++k) {
         n = std::snprintf(line, sizeof line, "[fault]   call %d at %llx\n", k, static_cast<unsigned long long>(reinterpret_cast<unsigned long long>(f.at[k])));
-        if (n > 0) (void)!::write(log_fd(), line, static_cast<size_t>(n));
+        if (n > 0) {
+            (void)!::write(log_fd(), line, static_cast<size_t>(n));
+            (void)!::write(2, line, static_cast<size_t>(n));
+        }
     }
     _exit(139);
 }
@@ -76,6 +82,14 @@ void watch_boot_faults() {
     sa.sa_sigaction = on_boot_fault;
     sigemptyset(&sa.sa_mask);
     for (int s : {SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGABRT}) sigaction(s, &sa, nullptr);
+}
+
+// Before the static constructors of anything: that the program was loaded at all, and the handler for a fault in them.
+// It goes to the error stream, which the app appends to the session's log, so that even a death here is written down.
+__attribute__((constructor(101))) static void pn_loaded() {
+    watch_boot_faults();
+    const char* at = "[boot] the kernel is loaded\n";
+    (void)!::write(2, at, std::strlen(at));
 }
 }  // namespace
 
