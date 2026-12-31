@@ -14,7 +14,7 @@
     <string name="language_phone">跟随手机</string>
 
     <string name="language_title">欢迎使用 PocketNT</string>
-    <string name="language_about">在手机上运行 Windows on Arm 程序。您想用哪种语言的 Windows？</string>
+    <string name="language_about">在手机上运行 Windows 程序。您想用哪种语言的 Windows？</string>
     <string name="language_note">以后要更换语言，需要重新安装 Windows。</string>
     <string name="again_title">重新安装 Windows</string>
     <string name="again_about">Windows 会恢复成全新的。桌面、文档、下载、图片、音乐和视频里的文件会保留，安装过的程序和设置会被清除。</string>
@@ -28,7 +28,7 @@
     <string name="agree_read">查看条款</string>
 
     <string name="get_title">获取 Windows 11</string>
-    <string name="get_about">Windows 11 专业版 %1$s（Arm），%2$s。这是 PocketNT 支持的版本。</string>
+    <string name="get_about">Windows 11 专业版 %1$s（%3$s），%2$s。这是 PocketNT 支持的版本。</string>
     <string name="get_change">更改语言</string>
     <string name="get_download">从微软下载</string>
     <string name="get_download_about">%1$s，建议使用 Wi-Fi</string>
@@ -81,7 +81,7 @@
     <string name="error_gone">微软不再提供这个文件。新版 PocketNT 可能提供其他文件；如果您有这个 ESD 文件，也可以直接使用。</string>
     <string name="error_space">空间不足：需要 %1$s，可用 %2$s。</string>
     <string name="error_space_button">存储设置</string>
-    <string name="error_other_file">PocketNT 不能使用这个文件。需要 Windows 11 %1$s（Arm）的 ESD 文件，语言须是这里提供的语言之一；点“复制链接”可以得到下载地址。</string>
+    <string name="error_other_file">PocketNT 不能使用这个文件。需要 Windows 11 %1$s（%2$s）的 ESD 文件，语言须是这里提供的语言之一；点“复制链接”可以得到下载地址。</string>
     <string name="error_damaged">文件已损坏，请重新下载。</string>
     <string name="error_open">无法打开这个文件。</string>
     <string name="error_no_chooser">这台手机上没有可以选择文件的应用。</string>
@@ -236,7 +236,7 @@
     <string name="bar_programs">获取程序</string>
     <string name="bar_features">Windows 功能</string>
     <string name="bar_driver">GPU 驱动</string>
-    <string name="driver_about">选择 Windows 使用的 Vulkan 驱动。请导入为这部手机的 GPU 制作的 .zip 驱动包或 ARM64 .so 文件，并且只使用你信任的人提供的：驱动能做 PocketNT 能做的一切。切换驱动会重启 Windows，请先保存其中的工作。</string>
+    <string name="driver_about">选择 Windows 使用的 Vulkan 驱动。请导入为这部手机的 GPU 制作的 .zip 驱动包或 %1$s .so 文件，并且只使用你信任的人提供的：驱动能做 PocketNT 能做的一切。切换驱动会重启 Windows，请先保存其中的工作。</string>
     <string name="driver_system">系统驱动</string>
     <string name="driver_system_about">Android 内置的 Vulkan 驱动</string>
     <string name="driver_import">导入</string>
@@ -248,7 +248,7 @@
     <string name="driver_imported">已导入 %1$s</string>
     <string name="driver_import_failed">无法导入驱动：%1$s</string>
     <string name="driver_bad_file">请选择有效的 Vulkan 驱动 .zip 压缩包或 .so 文件。</string>
-    <string name="driver_not_arm64">此文件不是 ARM64 Android 动态库。</string>
+    <string name="driver_not_arm64">此文件不是 %1$s Android 动态库。</string>
     <string name="driver_fallback_notice">上次使用的自定义驱动失败：%1$s。已自动恢复为系统驱动。</string>
     <string name="program_browser">浏览网页</string>
     <string name="program_video">播放视频和音乐</string>

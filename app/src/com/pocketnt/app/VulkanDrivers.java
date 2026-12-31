@@ -253,7 +253,7 @@ final class VulkanDrivers {
         listBox.setPadding(pad, Math.round(8 * d), pad, Math.round(8 * d));
 
         TextView note = new TextView(a);
-        note.setText(R.string.driver_about);
+        note.setText(a.getString(R.string.driver_about, Host.abi()));
         note.setTextColor(faint);
         note.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         note.setPadding(0, 0, 0, Math.round(10 * d));
@@ -466,7 +466,7 @@ final class VulkanDrivers {
                 String libName = meta.optString("library", "");
                 File mainLib = new File(stage, libName);
                 if (!mainLib.isFile() || Files.isSymbolicLink(mainLib.toPath()) || !isArm64Elf(mainLib)) {
-                    throw new IOException(ctx.getString(R.string.driver_not_arm64));
+                    throw new IOException(ctx.getString(R.string.driver_not_arm64, Host.abi()));
                 }
                 chmodSoFiles(stage);
                 Files.write(new File(stage, MANIFEST).toPath(), meta.toString(2).getBytes(StandardCharsets.UTF_8));

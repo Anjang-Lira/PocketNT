@@ -20,7 +20,7 @@
 
     <!-- Setup: the language -->
     <string name="language_title">Welcome to PocketNT</string>
-    <string name="language_about">Run Windows on Arm programs on your phone. Which language should Windows have?</string>
+    <string name="language_about">Run Windows programs on your phone. Which language should Windows have?</string>
     <string name="language_note">To change it later, Windows has to be installed again.</string>
     <string name="again_title">Install Windows again</string>
     <string name="again_about">Windows starts from new. What is on the desktop and in Documents, Downloads, Pictures, Music and Videos stays. Installed programs and settings are removed.</string>
@@ -36,7 +36,7 @@
 
     <!-- Setup: the file -->
     <string name="get_title">Get Windows 11</string>
-    <string name="get_about">Windows 11 Pro %1$s for Arm, %2$s. This is the version PocketNT is made for.</string>
+    <string name="get_about">Windows 11 Pro %1$s for %3$s, %2$s. This is the version PocketNT is made for.</string>
     <string name="get_change">Change language</string>
     <string name="get_download">Download from Microsoft</string>
     <string name="get_download_about">%1$s, Wi-Fi recommended</string>
@@ -92,7 +92,7 @@
     <string name="error_gone">Microsoft no longer offers this file. A newer PocketNT may know where to get another. If you have the ESD file, you can use that.</string>
     <string name="error_space">There is not enough space: %1$s are needed, %2$s are free.</string>
     <string name="error_space_button">Storage settings</string>
-    <string name="error_other_file">PocketNT cannot use this file. It needs an ESD file of Windows 11 %1$s for Arm in one of the languages offered here; \"Copy link\" has its address.</string>
+    <string name="error_other_file">PocketNT cannot use this file. It needs an ESD file of Windows 11 %1$s for %2$s in one of the languages offered here; \"Copy link\" has its address.</string>
     <string name="error_damaged">The file is damaged. Please download it again.</string>
     <string name="error_open">The file cannot be opened.</string>
     <string name="error_no_chooser">This phone has no app to choose files with.</string>
@@ -255,7 +255,7 @@
     <string name="bar_programs">Get programs</string>
     <string name="bar_features">Windows features</string>
     <string name="bar_driver">GPU driver</string>
-    <string name="driver_about">Choose which Vulkan driver Windows uses. Import a .zip package or an ARM64 .so library made for this phone’s GPU, only from somebody you trust: a driver can do all that PocketNT may do. Changing the driver restarts Windows, so save your work there first.</string>
+    <string name="driver_about">Choose which Vulkan driver Windows uses. Import a .zip package or an Android %1$s library made for this phone’s GPU, only from somebody you trust: a driver can do all that PocketNT may do. Changing the driver restarts Windows, so save your work there first.</string>
     <string name="driver_system">System driver</string>
     <string name="driver_system_about">Built-in Android Vulkan driver</string>
     <string name="driver_import">Import</string>
@@ -267,7 +267,7 @@
     <string name="driver_imported">Imported %1$s</string>
     <string name="driver_import_failed">Could not import driver: %1$s</string>
     <string name="driver_bad_file">Choose a valid Vulkan driver .zip package or .so file.</string>
-    <string name="driver_not_arm64">This file is not an ARM64 Android library.</string>
+    <string name="driver_not_arm64">This file is not an Android %1$s library.</string>
     <string name="driver_fallback_notice">Last custom driver failed: %1$s. Reverted to System driver.</string>
     <string name="program_browser">Browse the web</string>
     <string name="program_video">Play videos and music</string>

@@ -226,7 +226,7 @@ final class Setup {
 
     private void get() {
         title(R.string.get_title);
-        about(string(R.string.get_about, image.version, image.name));
+        about(string(R.string.get_about, image.version, image.name, Host.windows()));
         if (problem != null) {
             LinearLayout card = card();
             TextView t = text(problem, 15, R.color.warning);
@@ -390,7 +390,7 @@ final class Setup {
         long size = WindowsImage.sizeOf(activity, file);
         WindowsImage is = WindowsImage.ofSize(size);
         if (is == null) {
-            fail(size < 0 ? string(R.string.error_open) : string(R.string.error_other_file, WindowsImage.VERSION), false);
+            fail(size < 0 ? string(R.string.error_open) : string(R.string.error_other_file, WindowsImage.VERSION, Host.windows()), false);
             return;
         }
         if (is == image) {
@@ -494,7 +494,7 @@ final class Setup {
             String[] f = line.split("\t", -1);  // index, id, name, language, architecture, build, type
             if (f.length >= 7 && f[1].equals(WindowsImage.EDITION) && f[6].equals("Client") && f[4].equals("12")) return f[0];
         }
-        throw new IOException(string(R.string.error_other_file, WindowsImage.VERSION));
+        throw new IOException(string(R.string.error_other_file, WindowsImage.VERSION, Host.windows()));
     }
 
     private void install(Uri file, String edition) throws IOException, InterruptedException {
