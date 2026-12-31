@@ -70,7 +70,12 @@ final class Newest {
     /** Only a file of the maker, of the kind that get.cmd can install. */
     static String[] read(String json, String maker, String kind) throws JSONException {
         JSONObject all = new JSONObject(json).getJSONObject("architecture");
-        JSONObject file = all.has(Host.key()) ? all.getJSONObject(Host.key()) : all.getJSONObject("arm64");
+        // Scoop names the processor's file "64bit", "32bit" or "arm64". A list that has nothing for this phone's
+        // processor leaves the address the app knows itself to be used, which is also the one of the same processor:
+        // a file for another processor would install a program that cannot run.
+        JSONObject file = all.optJSONObject(Host.key());
+        if (file == null && !Host.x64()) file = all.optJSONObject("arm64");
+        if (file == null) return null;
         String address = file.getString("url"), sha256 = file.getString("hash");
         boolean good = address.startsWith(maker) && !address.contains("..") && address.endsWith(kind) && sha256.matches("[0-9a-f]{64}");
         return good ? new String[] {address, sha256} : null;

@@ -26,6 +26,6 @@ final class Host {
     /** As this project names the Windows of that processor: Arm64, or x64. */
     static String windows() { return x64() ? "x64" : "Arm64"; }
 
-    /** The name of that processor in the lists of Newest. */
-    static String key() { return x64() ? "x64" : "arm64"; }
+    /** The name of that processor in Scoop's lists, which the lists of Newest are. */
+    static String key() { return x64() ? "64bit" : "arm64"; }
 }
