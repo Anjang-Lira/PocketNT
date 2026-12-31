@@ -61,6 +61,12 @@ for f in pntshell.exe pnt{d3d,audio,sxs,ui,gl,vk}{,64,32}.dll; do
   [[ -f "$ROOT/build/guest/$f" ]] && cp "$ROOT/build/guest/$f" "$OUT/apk/assets/"
 done
 [[ -f "$ROOT/driver/vulkan/pntvk.json" ]] && cp "$ROOT/driver/vulkan/pntvk.json" "$OUT/apk/assets/"
+# A Windows for x64 starts a program called pntshell.exe, and it has to be x64 code: the shell built for the other
+# processor would not run there. The drivers need no such care: fs.cpp sends the import of a 64-bit program to the
+# "64" file beside it, and those are x64 builds (build_driver.sh) whatever the phone's processor.
+if [[ "$ABI" = x86_64 && -f "$ROOT/build/guest/pntshell64.exe" ]]; then
+  cp "$ROOT/build/guest/pntshell64.exe" "$OUT/apk/assets/pntshell.exe"
+fi
 # Without what only a debugger needs; the files in build/android keep it.
 NDK="${ANDROID_NDK_HOME:-$(ls -d "$SDK"/ndk/* 2>/dev/null | sort -V | tail -1)}"
 STRIP="$(ls "$NDK"/toolchains/llvm/prebuilt/*/bin/llvm-strip 2>/dev/null | head -1 || true)"
