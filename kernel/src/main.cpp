@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <csignal>
+#include <unwind.h>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -27,6 +28,56 @@
 #include "win32k/session.hpp"
 
 using namespace pn;
+
+// What ends a session that dies before anything of ours has a say: the processor's own words of where it was, and the
+// calls that led there. Written into the log at once, whether the log wants details or not.
+namespace {
+struct Frames {
+    void* at[48];
+    int n;
+};
+
+_Unwind_Reason_Code collect(_Unwind_Context* c, void* arg) {
+    auto* f = static_cast<Frames*>(arg);
+    if (void* ip = reinterpret_cast<void*>(_Unwind_GetIP(c))) {
+        if (f->n < 48) f->at[f->n++] = ip;
+        if (f->n < 48) return _URC_NO_REASON;
+    }
+    return _URC_END_OF_STACK;
+}
+
+[[noreturn]] void on_boot_fault(int sig, siginfo_t* info, void* ucv) {
+    auto* uc = static_cast<ucontext_t*>(ucv);
+#if defined(__x86_64__)
+    const unsigned long long pc = static_cast<unsigned long long>(uc->uc_mcontext.gregs[REG_RIP]);
+    const unsigned long long sp = static_cast<unsigned long long>(uc->uc_mcontext.gregs[REG_RSP]);
+#else
+    const unsigned long long pc = static_cast<unsigned long long>(uc->uc_mcontext.pc);
+    const unsigned long long sp = static_cast<unsigned long long>(uc->uc_mcontext.sp);
+#endif
+    char line[256];
+    // Where the program is loaded, so that the addresses below can be read with addr2line against the build's own file.
+    int n = std::snprintf(line, sizeof line, "[fault] signal %d at pc %llx sp %llx address %llx, this function at %llx\n", sig, pc, sp,
+                          static_cast<unsigned long long>(info ? reinterpret_cast<unsigned long long>(info->si_addr) : 0),
+                          static_cast<unsigned long long>(reinterpret_cast<unsigned long long>(&on_boot_fault)));
+    if (n > 0) (void)!::write(log_fd(), line, static_cast<size_t>(n));
+    Frames f{};
+    _Unwind_Backtrace(collect, &f);
+    for (int k = 0; k < f.n; ++k) {
+        n = std::snprintf(line, sizeof line, "[fault]   call %d at %llx\n", k, static_cast<unsigned long long>(reinterpret_cast<unsigned long long>(f.at[k])));
+        if (n > 0) (void)!::write(log_fd(), line, static_cast<size_t>(n));
+    }
+    _exit(139);
+}
+
+void watch_boot_faults() {
+    struct sigaction sa{};
+    sa.sa_flags = SA_SIGINFO;
+    sa.sa_sigaction = on_boot_fault;
+    sigemptyset(&sa.sa_mask);
+    for (int s : {SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGABRT}) sigaction(s, &sa, nullptr);
+}
+}  // namespace
 
 static void usage() {
     std::fprintf(stderr,
@@ -160,12 +211,18 @@ int main(int argc, char** argv) {
         setenv("POCKETNT_SCREEN", (root + "/../screen.bmp").c_str(), 1);
     // Where the GPU's process keeps the pipelines it has made: an app's own directory is /, where nothing can be written.
     if (!child) setenv("POCKETNT_GPU_CACHE", (root + ".pipelines").c_str(), 0);
+    watch_boot_faults();
+    logf("[boot] root %s, screen %dx%d, %d dpi", root.c_str(), static_cast<int>(g_config.screen_w), static_cast<int>(g_config.screen_h),
+         static_cast<int>(g_config.dpi));
     fs_init(root);  // first: what serves a desktop reads the keyboard's layout from Windows' files, too
+    logf("[boot] the root's files are ready");
     // The desktop this program shares with others. Serving a socket, this does not return.
     win32k::session_init(g_config.screen_w, g_config.screen_h, session_socket, kernel_args);
+    logf("[boot] the session is being served");
     if (on_linux()) linux_allow_peers();  // not earlier: the first program goes on in a process of its own
     // Before any thread exists and before the seccomp filter: the zygote that starts children.
     spawn_init(kernel_args);
+    logf("[boot] the zygote for children is ready");
     disc_init(root);
     journal_init(root);
     if (!iso.empty() && !child)
