@@ -55,6 +55,7 @@ public final class MainActivity extends PanelActivity {
 
     @Override
     protected void onCreate(Bundle state) {
+        Crash.watch(this);
         super.onCreate(state);
         KeyboardLayouts.ensureDefaults(this);
         turn();

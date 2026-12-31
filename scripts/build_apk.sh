@@ -61,11 +61,18 @@ for f in pntshell.exe pnt{d3d,audio,sxs,ui,gl,vk}{,64,32}.dll; do
   [[ -f "$ROOT/build/guest/$f" ]] && cp "$ROOT/build/guest/$f" "$OUT/apk/assets/"
 done
 [[ -f "$ROOT/driver/vulkan/pntvk.json" ]] && cp "$ROOT/driver/vulkan/pntvk.json" "$OUT/apk/assets/"
-# A Windows for x64 starts a program called pntshell.exe, and it has to be x64 code: the shell built for the other
-# processor would not run there. The drivers need no such care: fs.cpp sends the import of a 64-bit program to the
-# "64" file beside it, and those are x64 builds (build_driver.sh) whatever the phone's processor.
-if [[ "$ABI" = x86_64 && -f "$ROOT/build/guest/pntshell64.exe" ]]; then
-  cp "$ROOT/build/guest/pntshell64.exe" "$OUT/apk/assets/pntshell.exe"
+# Everything Windows runs on a Windows for x64 is x64 code: the shell, because it is started as a program, and the
+# drivers, because the kernel loads the one named in System32 by name (dxgk.cpp, registry.cpp) and not only through
+# the import a 64-bit program is sent to. The files beside them with "64" in their names are the same x64 code, so
+# that the import of a 64-bit program lands on the right one; those with "32" go to SysWOW64 and stay as built.
+if [[ "$ABI" = x86_64 ]]; then
+  for f in pntd3d pntaudio pntgl pntvk pntsxs pntui; do
+    if [[ -f "$ROOT/build/guest/x64/$f.dll" ]]; then
+      cp "$ROOT/build/guest/x64/$f.dll" "$OUT/apk/assets/$f.dll"
+      cp "$ROOT/build/guest/x64/$f.dll" "$OUT/apk/assets/${f}64.dll"
+    fi
+  done
+  [[ -f "$ROOT/build/guest/pntshell64.exe" ]] && cp "$ROOT/build/guest/pntshell64.exe" "$OUT/apk/assets/pntshell.exe"
 fi
 # Without what only a debugger needs; the files in build/android keep it.
 NDK="${ANDROID_NDK_HOME:-$(ls -d "$SDK"/ndk/* 2>/dev/null | sort -V | tail -1)}"
