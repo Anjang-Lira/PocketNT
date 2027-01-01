@@ -60,6 +60,7 @@ public final class MainActivity extends PanelActivity {
         KeyboardLayouts.ensureDefaults(this);
         turn();
         // No start animation on any launch path: the window is black (see @style/App) until the first frame.
+        Root.undoPolicy(this);  // an earlier build left a system wide immersive setting behind; take it back out
         session.attach(this);
         pretend(getIntent());
         // `adb shell am start -S -n com.pocketnt.app/.MainActivity --ez import true`
@@ -122,8 +123,6 @@ public final class MainActivity extends PanelActivity {
         StartView v = start;
         if (v != null) v.ready();
         start = null;
-        // Rooted phones: reclaim memory from third-party apps once the desktop is actually on screen.
-        if (getSharedPreferences("app", MODE_PRIVATE).getBoolean("root_clean", true)) Root.cleanBackground(this);
         main.postDelayed(() -> {
             if (isDestroyed() || panel == null) return;
             showHint();

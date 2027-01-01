@@ -16,8 +16,7 @@ final class Bars {
     static void keepAway(Window w) {
         if (w == null) return;
         Older.wholeScreen(w);
-        Older.hideBars(w);
-        Root.enforceImmersive(w.getContext());  // with superuser, the system itself keeps the bars off
+        Older.hideBars(w);  // this window only: no system wide setting is written
         if (Build.VERSION.SDK_INT >= 30) {
             WindowInsetsController c = w.getInsetsController();
             if (c != null) c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
