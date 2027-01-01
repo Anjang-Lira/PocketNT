@@ -5,10 +5,7 @@ import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
-import android.os.Handler;
-import android.os.Looper;
 import android.provider.Settings;
-import android.widget.Toast;
 
 import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
@@ -17,8 +14,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * What a rooted phone lets this app do beyond the ordinary APIs:
@@ -29,8 +24,6 @@ import java.util.regex.Pattern;
  * Every call is off the main thread and does nothing at all when there is no superuser.
  */
 final class Root {
-    private static final Pattern STOPPED = Pattern.compile("STOPPED=(\\d+)");
-
     private static Boolean rooted;
     private static boolean immersiveTried, cleaned;
 
@@ -124,26 +117,13 @@ final class Root {
             }
             if (targets.isEmpty()) return;
 
-            StringBuilder script = new StringBuilder("n=0\nfor p in");
+            // Silent: the apps are stopped while Windows starts, with no prompt or toast.
+            StringBuilder script = new StringBuilder("for p in");
             for (String p : targets) script.append(' ').append(p);
             script.append("; do\n")
-                  .append("  if pidof \"$p\" >/dev/null 2>&1; then\n")
-                  .append("    am force-stop \"$p\" >/dev/null 2>&1 && n=$((n+1))\n")
-                  .append("  fi\n")
-                  .append("done\necho STOPPED=$n\n");
-            String out = run(script.toString(), 60);
-            if (out == null) return;
-            Matcher m = STOPPED.matcher(out);
-            if (!m.find()) return;
-            final int count = Integer.parseInt(m.group(1));
-            if (count <= 0) return;
-            new Handler(Looper.getMainLooper()).post(() -> {
-                try {
-                    Toast.makeText(app, app.getString(R.string.root_clean_toast, count), Toast.LENGTH_SHORT).show();
-                } catch (Exception ignored) {
-                    // the activity may be gone; the stopping itself already happened
-                }
-            });
+                  .append("  if pidof \"$p\" >/dev/null 2>&1; then am force-stop \"$p\" >/dev/null 2>&1; fi\n")
+                  .append("done\n");
+            run(script.toString(), 60);
         }, "pocketnt-root-clean").start();
     }
 
