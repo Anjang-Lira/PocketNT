@@ -59,11 +59,7 @@ public final class MainActivity extends PanelActivity {
         super.onCreate(state);
         KeyboardLayouts.ensureDefaults(this);
         turn();
-        // A phone that takes this for its home screen starts it by itself: then it is the screen, not an app that
-        // comes on, so none of the app's own pictures are shown and the desktop is there as soon as it has drawn.
-        boolean home = asHome(getIntent());
-        if (home) getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xFF000000));
-        boolean fresh = state == null && !session.running();
+        // No start animation on any launch path: the window is black (see @style/App) until the first frame.
         session.attach(this);
         pretend(getIntent());
         // `adb shell am start -S -n com.pocketnt.app/.MainActivity --ez import true`
@@ -75,12 +71,6 @@ public final class MainActivity extends PanelActivity {
         } else {
             session.kernel.killStrays();
             showSetup(reimport, false);
-        }
-        if (fresh && !home) {
-            StartView v = new StartView(this);
-            addContentView(v, new ViewGroup.LayoutParams(-1, -1));
-            if (setup != null) v.ready();
-            else start = v;
         }
         if (setup != null) main.postDelayed(() -> {
             if (!isDestroyed()) Updates.look(this);
@@ -98,11 +88,6 @@ public final class MainActivity extends PanelActivity {
         for (int i = 1; i < 8 && !seen; i++)
             seen = (frame.getPixel(frame.getWidth() * i / 8, frame.getHeight() / 2) & 0xFFFFFF) != 0;
         if (seen) seen();
-    }
-
-    /** Whether this came from the phone's home button or from the phone starting, and not from the app's own icon. */
-    static boolean asHome(Intent i) {
-        return i != null && i.hasCategory(Intent.CATEGORY_HOME);
     }
 
     /** With a shell, the desktop is there when its taskbar is. */

@@ -10,8 +10,10 @@
     <style name="App" parent="Apps">
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowContentOverlay">@null</item>
-        <!-- Black, so that a phone that starts on this shows the picture and nothing that leads to it. -->
+        <!-- Black from the first preview window on: no start picture, no splash icon, until Windows draws. -->
+        <item name="android:windowBackground">@android:color/black</item>
         <item name="android:windowSplashScreenBackground">#FF000000</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/nothing</item>
+        <item name="android:windowSplashScreenAnimationDuration">0</item>
     </style>
 </resources>
