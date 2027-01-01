@@ -21,3 +21,8 @@ TEXT_(NoDisc, u"هذا الملف ليس صورة قرص يمكن قراءتها
 TEXT_(DiscFull, u"لا توجد مساحة كافية لقائمة ملفات هذا القرص.")
 TEXT_(Recent, u"أُضيف مؤخرًا")
 TEXT_(Middle, u"الأيقونات في الوسط")
+TEXT_(PinTaskbar, u"Pin to taskbar")
+TEXT_(UnpinTaskbar, u"Unpin from taskbar")
+TEXT_(OpenProgram, u"Open")
+TEXT_(CloseWindow, u"Close window")
+TEXT_(WindowMenu, u"The menu of the window itself")

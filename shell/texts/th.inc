@@ -21,3 +21,8 @@ TEXT_(NoDisc, u"ไฟล์นี้ไม่ใช่อิมเมจดิ�
 TEXT_(DiscFull, u"พื้นที่ว่างไม่พอสำหรับรายการไฟล์ในดิสก์นี้")
 TEXT_(Recent, u"เพิ่มล่าสุด")
 TEXT_(Middle, u"ไอคอนอยู่ตรงกลาง")
+TEXT_(PinTaskbar, u"Pin to taskbar")
+TEXT_(UnpinTaskbar, u"Unpin from taskbar")
+TEXT_(OpenProgram, u"Open")
+TEXT_(CloseWindow, u"Close window")
+TEXT_(WindowMenu, u"The menu of the window itself")

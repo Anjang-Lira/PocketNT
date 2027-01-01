@@ -162,6 +162,11 @@ save files there as well. What is in `C:\Windows` can only be read.
 
 Start searches: type a program's name, in English or in the language of Windows. Its power button shuts Windows down or restarts it.
 
+A program's menu, on a right click in Start, pins it to Start or to the taskbar. What is pinned to the taskbar keeps its
+button there while it is not running: a click starts it, or brings the window it has; a right click takes it off again,
+closes its window, or asks the window for its own menu. What is pinned is kept per user in the shell's registry key, so
+it goes with the rest of the Windows in `files/`.
+
 ![The Start menu](../site/static/images/start.jpg)
 
 Windows keeps running when you leave the app. The notification leads back to it, or turns it off.

@@ -40,6 +40,13 @@ std::wstring description(const std::wstring &path);
 // The paths of the pinned ones, in order; kept in the registry.
 std::vector<std::wstring> pins();
 void set_pins(const std::vector<std::wstring> &paths);
+// The same for the taskbar, which is a list of its own in Windows too.
+std::vector<std::wstring> task_pins();
+void set_task_pins(const std::vector<std::wstring> &paths);
+void pin_to_taskbar(const std::wstring &path);
+void unpin_from_taskbar(const std::wstring &path);
+// What a path opens: for a shortcut, the program it leads to; otherwise the path itself.
+std::wstring opens(const std::wstring &path);
 // Adds a file or a folder to them, for Explorer's menu.
 int pin(const wchar_t *path);
 

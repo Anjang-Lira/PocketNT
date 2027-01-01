@@ -21,3 +21,8 @@ TEXT_(NoDisc, u"このファイルは、読み取り可能なディスク イメ
 TEXT_(DiscFull, u"このディスクのファイル一覧を作成するための空き容量が足りません。")
 TEXT_(Recent, u"最近追加されたもの")
 TEXT_(Middle, u"アイコンを中央に表示")
+TEXT_(PinTaskbar, u"Pin to taskbar")
+TEXT_(UnpinTaskbar, u"Unpin from taskbar")
+TEXT_(OpenProgram, u"Open")
+TEXT_(CloseWindow, u"Close window")
+TEXT_(WindowMenu, u"The menu of the window itself")

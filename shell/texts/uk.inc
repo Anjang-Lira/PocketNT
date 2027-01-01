@@ -21,3 +21,8 @@ TEXT_(NoDisc, u"Це не образ диска, або його не вдаєт
 TEXT_(DiscFull, u"Недостатньо вільного місця для списку файлів цього диска.")
 TEXT_(Recent, u"Нещодавно додані")
 TEXT_(Middle, u"Значки по центру")
+TEXT_(PinTaskbar, u"Pin to taskbar")
+TEXT_(UnpinTaskbar, u"Unpin from taskbar")
+TEXT_(OpenProgram, u"Open")
+TEXT_(CloseWindow, u"Close window")
+TEXT_(WindowMenu, u"The menu of the window itself")
