@@ -392,4 +392,5 @@
     <string name="external_resize">Drag to resize the keyboard</string>
     <string name="external_pad_gestures">Tap to click\nHold, then slide to drag\nTwo fingers to scroll\nTap with two fingers\nto right-click</string>
     <string name="external_controls">Control Windows from this phone</string>
+    <string name="root_clean_toast">Stopped %1$d background apps with superuser</string>
 </resources>

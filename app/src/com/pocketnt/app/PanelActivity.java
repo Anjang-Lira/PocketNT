@@ -689,10 +689,9 @@ abstract class PanelActivity extends Activity implements Link.Listener {
                 return true;
             }
         });
-        frame.addView(handle, new FrameLayout.LayoutParams(dp(26), dp(56), Gravity.LEFT | Gravity.CENTER_VERTICAL));
-        // Drawing it out is not Android's gesture to go back.
-        handle.addOnLayoutChangeListener((v, l, t, right, b, ol, ot, oldRight, ob) ->
-                v.setSystemGestureExclusionRects(java.util.Collections.singletonList(new android.graphics.Rect(0, 0, right - l, b - t))));
+        // The edge handle is gone: the taskbar's own menu button and the shortcut rail already open the bar, and the
+        // extra tab at the left edge only got in the way. The object stays so the rest of the code needs no null checks.
+        handle.setVisibility(View.GONE);
         quietHandle();
         panel.onTouched(() -> {
             if (bar.getVisibility() == View.VISIBLE) barLeft = SystemClock.uptimeMillis();
@@ -1201,7 +1200,7 @@ abstract class PanelActivity extends Activity implements Link.Listener {
     /** On the desktop the taskbar's button opens the bar, and the handle is there only while that cannot be reached. */
     void matchHandle() {
         placeShortcuts(sideCamera);
-        if (handle != null) handle.setVisibility(!externalKeysShown() && (isExternalOutputActive() || (taskbarButton() == 0 && !starting())) ? View.VISIBLE : View.GONE);
+        if (handle != null) handle.setVisibility(View.GONE);  // removed at the user's request
     }
 
     /** The taskbar will be there in a moment. */

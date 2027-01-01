@@ -372,4 +372,5 @@
     <string name="external_resize">拖动调整键盘宽度</string>
     <string name="external_pad_gestures">轻点单击\n长按后滑动拖移\n双指滑动滚屏\n双指轻点右击</string>
     <string name="external_controls">手机控制</string>
+    <string name="root_clean_toast">已用超级用户停止 %1$d 个后台应用</string>
 </resources>

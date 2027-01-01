@@ -137,6 +137,8 @@ public final class MainActivity extends PanelActivity {
         StartView v = start;
         if (v != null) v.ready();
         start = null;
+        // Rooted phones: reclaim memory from third-party apps once the desktop is actually on screen.
+        if (getSharedPreferences("app", MODE_PRIVATE).getBoolean("root_clean", true)) Root.cleanBackground(this);
         main.postDelayed(() -> {
             if (isDestroyed() || panel == null) return;
             showHint();
