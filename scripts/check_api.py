@@ -27,6 +27,7 @@ GUARDED = {
     "android/view/WindowInsetsController.setSystemBarsAppearance(II)V",
     "android/view/WindowInsetsController.setSystemBarsBehavior(I)V",
     "android/view/WindowInsets.CONSUMED",
+    "android/view/WindowInsets.isVisible(I)Z",
     "android/view/WindowInsets.getInsets(I)Landroid/graphics/Insets;",
     "android/view/WindowInsets.getInsetsIgnoringVisibility(I)Landroid/graphics/Insets;",
     "android/view/WindowInsets.getRoundedCorner(I)Landroid/view/RoundedCorner;",

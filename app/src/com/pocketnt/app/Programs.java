@@ -42,11 +42,17 @@ final class Programs {
 
     private static final Program[] BASICS = {
         new Program("chrome", "Google Chrome", R.string.program_browser, "chrome.msi", "Google/Chrome/Application/chrome.exe",
-                171, 1500, null, "https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise_arm64.msi"),  // the newest: always another one
+                171, 1500, null, Host.x64() ? "https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise64.msi"
+                                            : "https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise_arm64.msi"),  // the newest: always another one
         new Program("vlc", "VLC", R.string.program_video, "vlc.7z", "VideoLAN/VLC/vlc.exe",
-                34, 350, "4c448ca4995bafc4954a4c929bc7dad756eb0a234afc9d58946ad05b8fe51389", "https://download.videolan.org/pub/videolan/vlc/3.0.24/winarm64/vlc-3.0.24-winarm64.7z"),
+                34, 350, Host.x64() ? null : "4c448ca4995bafc4954a4c929bc7dad756eb0a234afc9d58946ad05b8fe51389",
+                Host.x64() ? "https://download.videolan.org/pub/videolan/vlc/3.0.24/win64/vlc-3.0.24-win64.7z"
+                           : "https://download.videolan.org/pub/videolan/vlc/3.0.24/winarm64/vlc-3.0.24-winarm64.7z"),
         new Program("notepadpp", "Notepad++", R.string.program_text, "notepadpp.zip", "Notepad++/notepad++.exe",
-                8, 60, "de0c5d1f15ccbdeac05421e1c282cb3d7e2da97bac674efa576d8ace04a5f20b", "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.9.1/npp.8.9.9.1.portable.arm64.zip"),
+                8, 60, Host.x64() ? "cbcefa34677e10fe6dd19802f7d6b3b9860cd6de62afeaae7680e09c51b47779"
+                                 : "de0c5d1f15ccbdeac05421e1c282cb3d7e2da97bac674efa576d8ace04a5f20b",
+                Host.x64() ? "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.9.1/npp.8.9.9.1.portable.x64.zip"
+                           : "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.9.1/npp.8.9.9.1.portable.arm64.zip"),
         SEVEN_ZIP,
     };
 
@@ -57,7 +63,10 @@ final class Programs {
 
     private static final Program[] EVERYDAY = {
         new Program("everything", "Everything", R.string.program_find, "everything.zip", "Everything/Everything.exe",
-                2, 10, "23dca1a64574bf30c9988bbaf5f1d201a0ec7ee9a15e12270ae92a52183cccc8", "https://www.voidtools.com/Everything-1.4.1.1032.ARM64.zip"),
+                2, 10, Host.x64() ? "698df475ec44e638f66f1b6a32d28fea613cec78d3b6310e6abe53431eeb940c"
+                                  : "23dca1a64574bf30c9988bbaf5f1d201a0ec7ee9a15e12270ae92a52183cccc8",
+                Host.x64() ? "https://www.voidtools.com/Everything-1.4.1.1032.x64.zip"
+                           : "https://www.voidtools.com/Everything-1.4.1.1032.ARM64.zip"),
         OPENSSH,
     };
 

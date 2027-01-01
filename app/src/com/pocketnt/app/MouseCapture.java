@@ -59,9 +59,9 @@ final class MouseCapture {
         boolean capture = enabled && view.isShown() && view.hasWindowFocus() && hasMouse();
         if (capture && !view.hasPointerCapture()) {
             view.requestFocus();
-            // Android 17 can preserve trackpad fingers instead of converting them to a relative mouse.
-            if (Build.VERSION.SDK_INT >= 37) view.requestPointerCapture(View.POINTER_CAPTURE_MODE_ABSOLUTE);
-            else view.requestPointerCapture();
+            // Android 17 can preserve trackpad fingers instead of converting them to a relative mouse. This is asked
+            // for by name: an app built against an older platform cannot name that way of asking (PointerCapture).
+            PointerCapture.request(view);
         } else if (!capture && view.hasPointerCapture()) view.releasePointerCapture();
     }
 }

@@ -55,10 +55,12 @@ public final class MainActivity extends PanelActivity {
 
     @Override
     protected void onCreate(Bundle state) {
+        Crash.watch(this);
         super.onCreate(state);
         KeyboardLayouts.ensureDefaults(this);
         turn();
-        boolean fresh = state == null && !session.running();
+        // No start animation on any launch path: the window is black (see @style/App) until the first frame.
+        Root.undoPolicy(this);  // an earlier build left a system wide immersive setting behind; take it back out
         session.attach(this);
         pretend(getIntent());
         // `adb shell am start -S -n com.pocketnt.app/.MainActivity --ez import true`
@@ -70,12 +72,6 @@ public final class MainActivity extends PanelActivity {
         } else {
             session.kernel.killStrays();
             showSetup(reimport, false);
-        }
-        if (fresh) {
-            StartView v = new StartView(this);
-            addContentView(v, new ViewGroup.LayoutParams(-1, -1));
-            if (setup != null) v.ready();
-            else start = v;
         }
         if (setup != null) main.postDelayed(() -> {
             if (!isDestroyed()) Updates.look(this);

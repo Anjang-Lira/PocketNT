@@ -10,8 +10,10 @@ import java.nio.file.StandardCopyOption;
 
 /** 7-Zip inside Windows, for whatever has to unpack something there. It is fetched when it is needed and not there. */
 final class SevenZip {
-    static final String ADDRESS = "https://www.7-zip.org/a/7z2606-arm64.exe";
-    static final String SHA256 = "036a00d478ef81f4b4b85fb37b0f934d558341f3f51aa7d36d2a26454740e625";
+    static final String ADDRESS = Host.x64() ? "https://www.7-zip.org/a/7z2606-x64.exe"
+                                             : "https://www.7-zip.org/a/7z2606-arm64.exe";
+    static final String SHA256 = Host.x64() ? "9b697f65ecc2d9b0152f5ee96d72dde522a7827690349d9307935dacf40f42ec"
+                                            : "036a00d478ef81f4b4b85fb37b0f934d558341f3f51aa7d36d2a26454740e625";
     static final String FILE = "7zip.exe", EXE = "7-Zip/7z.exe";
 
     private SevenZip() { }

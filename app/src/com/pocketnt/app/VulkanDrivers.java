@@ -68,12 +68,19 @@ final class VulkanDrivers {
     private static final int ELF_DATA_LSB = 1;
     private static final int ET_DYN = 3;
     private static final int EM_AARCH64 = 183;
+    private static final int EM_X86_64 = 62;
 
     private static final String[] KNOWN_LIBS = {
         "libvulkan_freedreno.so",
         "vulkan.adreno.so",
         "libvulkan_turnip.so",
         "libvulkan_custom.so",
+        // x86_64: Mesa's Intel driver, lavapipe and SwiftShader name theirs differently.
+        "libvulkan_intel.so",
+        "libvulkan_lvp.so",
+        "libvulkan_radeon.so",
+        "libvk_swiftshader.so",
+        "vk_swiftshader.so",
     };
 
     static final class Entry {
@@ -253,7 +260,7 @@ final class VulkanDrivers {
         listBox.setPadding(pad, Math.round(8 * d), pad, Math.round(8 * d));
 
         TextView note = new TextView(a);
-        note.setText(R.string.driver_about);
+        note.setText(a.getString(R.string.driver_about, Host.abi()));
         note.setTextColor(faint);
         note.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         note.setPadding(0, 0, 0, Math.round(10 * d));
@@ -465,8 +472,8 @@ final class VulkanDrivers {
                 JSONObject meta = isZip ? extractZip(ctx, tmp, stage, fileName) : importSingleSo(ctx, tmp, stage, fileName);
                 String libName = meta.optString("library", "");
                 File mainLib = new File(stage, libName);
-                if (!mainLib.isFile() || Files.isSymbolicLink(mainLib.toPath()) || !isArm64Elf(mainLib)) {
-                    throw new IOException(ctx.getString(R.string.driver_not_arm64));
+                if (!mainLib.isFile() || Files.isSymbolicLink(mainLib.toPath()) || !isHostElf(mainLib)) {
+                    throw new IOException(ctx.getString(R.string.driver_not_arm64, Host.abi()));
                 }
                 chmodSoFiles(stage);
                 Files.write(new File(stage, MANIFEST).toPath(), meta.toString(2).getBytes(StandardCharsets.UTF_8));
@@ -503,7 +510,7 @@ final class VulkanDrivers {
     }
 
     /**
-     * Unpacks only meta.json and ARM64 ELF64 shared libraries (*.so) from a driver archive using ZipFile.
+     * Unpacks only meta.json and ELF64 shared libraries (*.so) of this phone's architecture, using ZipFile.
      * ZipFile reads the central directory directly so unrelated entries are never inflated, and every
      * extracted stream is strictly bounded by actual decompressed bytes to stop zip bombs and forged headers.
      */
@@ -574,8 +581,8 @@ final class VulkanDrivers {
                         written = writeLimited(in, outFile, room);
                     }
                     totalOut += written;
-                    // Reject ZIP symlink stubs, non-ELF payloads, and non-ARM64 binaries.
-                    if (Files.isSymbolicLink(outFile.toPath()) || !isArm64Elf(outFile)) {
+                    // Reject ZIP symlink stubs, non-ELF payloads, and binaries for another architecture.
+                    if (Files.isSymbolicLink(outFile.toPath()) || !isHostElf(outFile)) {
                         outFile.delete();
                         continue;
                     }
@@ -615,7 +622,7 @@ final class VulkanDrivers {
     }
 
     private static JSONObject importSingleSo(Context ctx, File tmp, File stage, String fileName) throws IOException, JSONException {
-        if (!isArm64Elf(tmp)) throw new IOException(ctx.getString(R.string.driver_not_arm64));
+        if (!isHostElf(tmp)) throw new IOException(ctx.getString(R.string.driver_not_arm64));
         String safe = fileName.replace('/', '_').replace('\\', '_').replace('\0', '_');
         if (!isSafeLeafName(safe)) safe = "driver.so";
         if (!safe.toLowerCase(Locale.ROOT).endsWith(".so")) safe += ".so";
@@ -665,8 +672,8 @@ final class VulkanDrivers {
                 || lo.startsWith("libexpat") || lo.startsWith("libllvm") || lo.startsWith("libgsl");
     }
 
-    /** Verifies 64-bit little-endian ARM64 ELF shared object (ET_DYN, EM_AARCH64). */
-    private static boolean isArm64Elf(File f) throws IOException {
+    /** Verifies a 64-bit little-endian ELF shared object of this phone's own architecture (AArch64 or x86-64). */
+    private static boolean isHostElf(File f) throws IOException {
         byte[] hdr = new byte[20];
         try (InputStream in = new FileInputStream(f)) {
             if (in.read(hdr) < 20) return false;
@@ -677,7 +684,7 @@ final class VulkanDrivers {
         int type = (hdr[16] & 0xFF) | ((hdr[17] & 0xFF) << 8);
         if (type != ET_DYN) return false;
         int machine = (hdr[18] & 0xFF) | ((hdr[19] & 0xFF) << 8);
-        return machine == EM_AARCH64;
+        return machine == (Host.x64() ? EM_X86_64 : EM_AARCH64);
     }
 
     private static void chmodSoFiles(File dir) {

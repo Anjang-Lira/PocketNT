@@ -38,6 +38,35 @@ final class WindowsImage {
     static final String FOLDER = folder();
     private static final String SERVER = "http://dl.delivery.mp.microsoft.com/filestreamingservice/files/",
             BUILD_26H2 = "26300.10251.261209-2346.26h2_ge_release_svc_refresh_CLIENTCONSUMER_RET_A64FRE_";
+    /** The same build, for the processor of the phone: these two words decide which files Microsoft has. */
+    private static final String A64 = "A64FRE", X64 = "x64FRE";
+
+    /**
+     * The same build in the same languages for Windows for x64, which a phone with an Intel or AMD processor takes: the
+     * address of each file, its bytes and its sum, from Microsoft's catalogue (linux/images-x64.txt has them for Linux).
+     * A Windows for x64 brings the 32-bit part with it, so no entry says the number of a separate one.
+     */
+    private static final String[][] X64_FILES = {
+            {"en-us", "f426e8f6-75bf-45ff-9a27-57e3abdaecf4", "6602654831", "54a32bd227eb029767a100f1119b425183ca0a4b9825bc0417d151a0545eec95"},
+            {"zh-cn", "ed2f2f41-c845-41d6-869f-efed82548193", "6677920100", "07ee677f2656fd56fdf76ef3e7e41ba21f3631c6cc5c1e7f2434f434805a595d"},
+            {"cs-cz", "54a834d3-2bcc-4858-8c36-54131113c22e", "6465259069", "af166871764ea236a813f6acd0100d98d4e55b27f77583bf0bc5b48ca1ffa690"},
+            {"de-de", "77d62cac-4acd-4e2f-877e-d7a7346b4ee9", "6558350982", "12ebc0003800b67c0c79f30ce507f2bfd586408f5002dfe8ce7737494dda609e"},
+            {"es-es", "62215841-3a66-463b-bfa8-031c0468a786", "6586263995", "f59af2cc51f94f2caf1552f9977d5399077fc797cd60a7c77a5dcf9af165580b"},
+            {"fr-fr", "37ddc839-2d98-453c-946b-aada18c5fa51", "6551833176", "5dfdf98d145771ffe606a66e6f6b6311a5aadabf46681f26cf74c771b26cdc54"},
+            {"it-it", "cd2dac43-b23d-4aa5-9569-25c9095877e9", "6505014496", "e5d2f31af077cda38af9ee9dafa122f2d38e8c3852a7c45c5c216e88a9e88d20"},
+            {"nl-nl", "20bf1243-c55a-44cd-9164-75065c57de57", "6453510363", "a9dd4106884906235af357885976890f7f42f843f2ad7f35aae7e7714d3d7680"},
+            {"pl-pl", "262550bc-6035-4873-a770-60ead46ac5bc", "6482007281", "7e164adc4fbbdd402ba004a912ea87210ceaa824398ed55c0bd95b770f9ba7eb"},
+            {"pt-br", "7c2ad978-fbb1-474c-9842-c6e7f0124582", "6388376149", "46ac88e214f99c97a1593ead3aa6226cdfe0c8218a9d9c1daa40fb270e46b892"},
+            {"ro-ro", "25a8bffe-36e5-4dcf-94f5-762e7bf76da1", "6446299319", "085486280d362be141113af5dd39fd73ea20764dbcef7e381f90dac821d989d2"},
+            {"tr-tr", "6fd3c610-a748-4e7f-a4db-06649c59352b", "6380668785", "b043f39a05339eff520d7a0ce46085353ac86ba6f5598cf2217e9b479fa0c785"},
+            {"ru-ru", "d05361f1-c1c2-49c4-af14-1204b6fefdf7", "6399377417", "3d6f0d33966e70a6b4e4b2abeaaf4d9b7b206c02457c07b3164ab60361576bed"},
+            {"uk-ua", "0ac53d04-2dc0-48e9-a2c4-38bc1aba7c49", "6359508234", "036832328ff7cb07b065ac2b6a452004c3607c484fa6f2e0ae8fc445a5cf579d"},
+            {"th-th", "3071c2aa-b975-4cda-b059-0a212c2c26ae", "6376897013", "77338668acddde1922c642ad5f65b40800ad0ca02e127e52bfce650a2297c7c9"},
+            {"ar-sa", "2beaaed7-1f10-4322-a854-481109b24043", "6413946324", "a0e6aaf643a489992c81a846cb95349cba81d48560a856f6522f6e872eb178eb"},
+            {"ja-jp", "8520c642-2ca5-491a-97cc-7a7f3a57059a", "6583358295", "92c9b44f6cb94924837549dafcf64671710ca33278f12e8e4f53590c1b58420f"},
+            {"ko-kr", "a3d93f98-ee8b-487a-803f-6681557258c2", "6415639065", "77ed790f9d00b2e8560aecb32059c0d64000b8ab34128086f51ef270b9fa61a9"},
+            {"zh-tw", "7dae4ccb-4259-41be-992d-b6cbee52d712", "6587372936", "7136dfaef1e07d5e23c8098c30705e427d81b47727416a41b5fb0973503736fb"},
+    };
 
     /** Another one takes a line here, from Microsoft's catalogue (docs/windows-image.md), and a run of scripts/test_language.sh. */
     static final WindowsImage[] ALL = {
@@ -81,6 +110,12 @@ final class WindowsImage {
                     "982b22a43059c6800b8026e8b1ca1942b3a97663843d2fab0ee23151b690e757", null),
     };
 
+
+    private static String[] x64(String culture) {
+        for (String[] one : X64_FILES) if (one[0].equals(culture)) return one;
+        return null;
+    }
+
     final String version;   // as Microsoft calls it
     final String language;  // of Android's locales that prefer it; zh is Simplified Chinese
     final String name;      // of the language, in the language itself
@@ -92,12 +127,20 @@ final class WindowsImage {
 
     private WindowsImage(String version, String build, String language, String name, String file, String id, String culture, long size,
                          String sha256, String x86) {
+        String[] alt = Host.x64() ? x64(culture) : null;
+        if (alt != null) {
+            id = alt[1];
+            size = Long.parseLong(alt[2]);
+            sha256 = alt[3];
+            build = build.replace(A64, X64);
+            x86 = null;
+        }
         this.version = version;
         this.language = language;
         this.name = name;
         this.url = SERVER + id + "/" + build + culture + ".esd";
         this.size = size;
-        this.stem = "Windows11-" + version + "-Arm64-" + file;
+        this.stem = "Windows11-" + version + "-" + Host.windows() + "-" + file;
         this.sha256 = sha256;
         this.x86 = x86;
         this.iso = false;
